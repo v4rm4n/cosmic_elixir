@@ -91,7 +91,7 @@ defmodule CosmicElixirWeb.GameEngineComponent do
 
           <!-- Explicit type="button" added to guarantee click isn't swallowed -->
           <button type="button" phx-click="toggle_briefing" phx-target={@myself} class="mt-8 w-full py-4 bg-cyan-950/50 hover:bg-cyan-900 text-cyan-400 hover:text-white transition-colors uppercase tracking-widest font-bold border border-cyan-900/50 shrink-0 text-lg shadow-[0_0_15px_rgba(8,145,178,0.2)]">
-            [ CLOSE ]
+            CLOSE
           </button>
         </div>
       </div>
@@ -150,26 +150,81 @@ defmodule CosmicElixirWeb.GameEngineComponent do
 
             <div class="flex w-full">
               <!-- COMPILE BUTTON -->
-              <button type="submit" name="action" value="compile" disabled={@processing != :idle} class="w-1/2 py-4 bg-cyan-950/30 hover:bg-cyan-900 text-cyan-400 hover:text-white transition-colors uppercase tracking-widest font-bold border-r border-cyan-900/50 flex items-center justify-center h-14">
+              <button
+                type="submit"
+                name="action"
+                value="compile"
+                disabled={@processing != :idle}
+                class="group w-1/2 h-14 py-3
+                      bg-cyan-950/30 hover:bg-cyan-900/60
+                      text-cyan-400 hover:text-cyan-200
+                      transition-all duration-200
+                      uppercase tracking-[0.18em] font-bold
+                      border-r border-cyan-900/50
+                      flex items-center justify-center gap-3
+                      disabled:opacity-60 disabled:cursor-not-allowed"
+              >
                 <%= if @processing == :compile do %>
                   <div class="flex items-center gap-3 text-cyan-300">
-                    <div class="mini-orbit-container"><div class="mini-blue mini-leo"></div><div class="mini-green mini-leo"></div><div class="mini-red mini-leo"></div></div>
-                    <span class="animate-pulse truncate text-xs sm:text-sm">COMPILING_</span>
+                    <div class="mini-orbit-container scale-90">
+                      <div class="mini-blue mini-leo"></div>
+                      <div class="mini-green mini-leo"></div>
+                      <div class="mini-red mini-leo"></div>
+                    </div>
+                    <span class="animate-pulse text-xs sm:text-sm">COMPILING_</span>
                   </div>
                 <% else %>
-                  <span class="truncate text-xs sm:text-sm">[ Compile ]</span>
+                  <div class="flex items-center justify-center gap-2.5">
+                    <img
+                      src="/images/compile_flat.png"
+                      alt="Compile"
+                      class="w-5 h-5 md:w-6 md:h-6 object-contain brightness-0 invert
+                            transition-transform duration-200
+                            group-hover:scale-110"
+                    />
+                    <span class="text-xs sm:text-sm md:text-base">
+                      COMPILE
+                    </span>
+                  </div>
                 <% end %>
               </button>
 
-              <!-- VERIFY/TEST BUTTON -->
-              <button type="submit" name="action" value="test" disabled={@processing != :idle} class="w-1/2 py-4 bg-purple-950/20 hover:bg-purple-900 text-purple-400 hover:text-white transition-colors uppercase tracking-widest font-bold flex items-center justify-center h-14">
+              <!-- VERIFY / TEST BUTTON -->
+              <button
+                type="submit"
+                name="action"
+                value="test"
+                disabled={@processing != :idle}
+                class="group w-1/2 h-14 py-3
+                      bg-purple-950/20 hover:bg-purple-900/60
+                      text-purple-400 hover:text-purple-200
+                      transition-all duration-200
+                      uppercase tracking-[0.18em] font-bold
+                      flex items-center justify-center gap-3
+                      disabled:opacity-60 disabled:cursor-not-allowed"
+              >
                 <%= if @processing == :test do %>
                   <div class="flex items-center gap-3 text-purple-300">
-                    <div class="mini-orbit-container"><div class="mini-blue mini-leo"></div><div class="mini-green mini-leo"></div><div class="mini-red mini-leo"></div></div>
-                    <span class="animate-pulse truncate text-xs sm:text-sm">DIAGNOSTICS_</span>
+                    <div class="mini-orbit-container scale-90">
+                      <div class="mini-blue mini-leo"></div>
+                      <div class="mini-green mini-leo"></div>
+                      <div class="mini-red mini-leo"></div>
+                    </div>
+                    <span class="animate-pulse text-xs sm:text-sm">DIAGNOSTICS_</span>
                   </div>
                 <% else %>
-                  <span class="truncate text-xs sm:text-sm">[ Run Tests ]</span>
+                  <div class="flex items-center justify-center gap-2.5">
+                    <img
+                      src="/images/test_flat.png"
+                      alt="Test"
+                      class="w-5 h-5 md:w-6 md:h-6 object-contain brightness-0 invert
+                            transition-transform duration-200
+                            group-hover:scale-110"
+                    />
+                    <span class="text-xs sm:text-sm md:text-base">
+                      TEST
+                    </span>
+                  </div>
                 <% end %>
               </button>
             </div>
@@ -183,11 +238,49 @@ defmodule CosmicElixirWeb.GameEngineComponent do
         <!-- 3. IEX PANE -->
         <div id="pane-iex" class="flex flex-col bg-[#050505] shrink-0" style="width: 40%; min-width: 300px;">
           <div class="p-4 lg:p-5 bg-gray-900/30 border-b border-gray-800 flex justify-between items-center shrink-0">
-            <h3 class="text-gray-500 uppercase tracking-widest font-space text-xs truncate">IEx Console Session</h3>
+            <h3 class="text-gray-500 uppercase tracking-widest font-space text-xs truncate">IEx Session</h3>
             <div class="flex items-center gap-4">
               <!-- Explicit type="button" added -->
-              <button type="button" phx-click="clear_logs" phx-target={@myself} class="text-gray-500 hover:text-cyan-400 text-[10px] md:text-xs uppercase tracking-widest">[ Clear ]</button>
-              <button type="button" phx-click="abort" phx-target={@myself} class="text-red-900 hover:text-red-500 text-[10px] md:text-xs uppercase tracking-widest">[ Abort ]</button>
+              <button
+                type="button"
+                phx-click="clear_logs"
+                phx-target={@myself}
+                class="group opacity-50 hover:opacity-100 transition-all duration-200
+                      flex items-center justify-center"
+                title="Clear Console"
+              >
+                <img
+                  src="/images/wiping-swipe-for-floors.png"
+                  alt="Clear"
+                  class="w-4 h-4 md:w-5 md:h-5 object-contain brightness-0 invert
+                        transition-all duration-300 ease-out
+                        group-hover:scale-125
+                        group-hover:rotate-[-12deg]
+                        group-hover:drop-shadow-[0_0_6px_rgba(34,211,238,0.8)]"
+                />
+              </button>
+              <button
+                type="button"
+                phx-click="abort"
+                phx-target={@myself}
+                class="group opacity-70 hover:opacity-100
+                      flex items-center justify-center
+                      transition-all duration-200"
+                title="Abort"
+              >
+                <img
+                  src="/images/close_flat.png"
+                  alt="Abort"
+                  class="w-4 h-4 md:w-5 md:h-5 object-contain
+                        brightness-0 saturate-100
+                        [filter:invert(18%)_sepia(96%)_saturate(5100%)_hue-rotate(345deg)_brightness(65%)_contrast(110%)]
+                        transition-all duration-200 ease-out
+                        group-hover:scale-125
+                        group-hover:rotate-90
+                        group-hover:[filter:invert(25%)_sepia(100%)_saturate(6000%)_hue-rotate(345deg)_brightness(100%)_contrast(115%)]
+                        group-hover:drop-shadow-[0_0_7px_rgba(239,68,68,0.9)]"
+                />
+              </button>
             </div>
           </div>
 
