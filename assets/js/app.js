@@ -5,11 +5,15 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/cosmic_elixir"
 import topbar from "../vendor/topbar"
+import AudioEngine from "./hooks/audio_engine"
+import GlobalMusicPlayer from "./hooks/global_music_player"
 
 // =========================================================================
 // CUSTOM JS HOOKS FOR GAME UI
 // =========================================================================
 let Hooks = {}
+Hooks.AudioEngine = AudioEngine
+Hooks.GlobalMusicPlayer = GlobalMusicPlayer
 
 Hooks.CosmicBackground = {
   mounted() {
@@ -120,41 +124,6 @@ Hooks.CosmicBackground = {
     this.destroyed = () => {
       cancelAnimationFrame(animationId);
     };
-  }
-}
-
-Hooks.AudioEngine = {
-  mounted() {
-    this.bgm = this.el.querySelector('#bgm');
-    this.sfx = this.el.querySelector('#sfx');
-    this.bgm.volume = 0.4;
-    this.sfx.volume = 0.8;
-
-    // We no longer try to play on mount because the title screen should be silent!
-
-    this.handleEvent("play_sfx", ({ file }) => {
-      this.sfx.src = file;
-      this.sfx.play();
-    });
-
-    this.handleEvent("play_bgm", () => {
-      if (this.el.dataset.muted !== "true") {
-        this.bgm.play().catch(e => console.log(e));
-      }
-    });
-
-    this.handleEvent("pause_bgm", () => {
-      this.bgm.pause();
-    });
-
-    this.handleEvent("toggle_mute", ({ is_muted, play_now }) => {
-      this.el.dataset.muted = is_muted;
-      if (is_muted) {
-        this.bgm.pause();
-      } else if (play_now) {
-        this.bgm.play().catch(e => console.log(e));
-      }
-    });
   }
 }
 
