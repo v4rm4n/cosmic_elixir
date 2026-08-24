@@ -167,6 +167,11 @@ Hooks.MonacoEditor = {
     if (window.require) {
       require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
       require(['vs/editor/editor.main'], () => {
+        
+        // 1. Safety check: destroy any existing editor in this container
+        if (this.editor) this.editor.dispose();
+        container.innerHTML = ""; 
+
         this.editor = monaco.editor.create(container, {
           value: hiddenInput.value,
           language: 'elixir',
@@ -174,16 +179,22 @@ Hooks.MonacoEditor = {
           fontFamily: "'JetBrains Mono', monospace",
           fontSize: 14,
           minimap: { enabled: false },
-          automaticLayout: true, // Fixes scaling issues instantly!
+          automaticLayout: true,
           scrollBeyondLastLine: false,
           padding: { top: 16 }
         });
 
-        // Sync Monaco text back to the hidden input so Phoenix can compile it
+        // Sync Monaco text back to the hidden input
         this.editor.onDidChangeModelContent(() => {
           hiddenInput.value = this.editor.getValue();
         });
       });
+    }
+  },
+  destroyed() {
+    // 2. THE FIX: When LiveView tears down the element, kill the ghost editor!
+    if (this.editor) {
+      this.editor.dispose();
     }
   }
 }
