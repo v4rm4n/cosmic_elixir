@@ -157,6 +157,115 @@ Hooks.AudioEngine = {
     });
   }
 }
+
+// --- Code Editor Hook (Allows Tab Indentation) ---
+Hooks.CodeEditor = {
+  mounted() {
+    this.el.addEventListener('keydown', e => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        let start = this.el.selectionStart;
+        let end = this.el.selectionEnd;
+        // Insert 2 spaces
+        this.el.value = this.el.value.substring(0, start) + "  " + this.el.value.substring(end);
+        this.el.selectionStart = this.el.selectionEnd = start + 2;
+      }
+    });
+  }
+}
+
+// --- IEx Terminal Hook (Auto-scroll & Command History) ---
+Hooks.IexTerminal = {
+  mounted() {
+    this.history = [];
+    this.historyIndex = -1;
+    this.container = document.getElementById("iex-output");
+    this.scrollToBottom();
+
+    this.el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && this.el.value.trim() !== "") {
+        this.history.unshift(this.el.value);
+        this.historyIndex = -1;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (this.historyIndex < this.history.length - 1) {
+          this.historyIndex++;
+          this.el.value = this.history[this.historyIndex];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (this.historyIndex > 0) {
+          this.historyIndex--;
+          this.el.value = this.history[this.historyIndex];
+        } else if (this.historyIndex === 0) {
+          this.historyIndex = -1;
+          this.el.value = "";
+        }
+      }
+    });
+  },
+  updated() {
+    this.scrollToBottom();
+  },
+  scrollToBottom() {
+    if (this.container) {
+      this.container.scrollTop = this.container.scrollHeight;
+    }
+  }
+}
+
+Hooks.StationLog = {
+  mounted() {
+    this.audio = this.el.querySelector("audio");
+    this.playBtn = this.el.querySelector("#log-play");
+    this.seeker = this.el.querySelector("#log-seeker");
+    this.volume = this.el.querySelector("#log-volume");
+    this.speed = this.el.querySelector("#log-speed");
+    this.timeDisplay = this.el.querySelector("#log-time");
+
+    this.playBtn.addEventListener("click", () => {
+      if (this.audio.paused) {
+        this.audio.play();
+        this.playBtn.innerText = "⏸";
+        this.playBtn.classList.add("text-cyan-400");
+      } else {
+        this.audio.pause();
+        this.playBtn.innerText = "▶";
+        this.playBtn.classList.remove("text-cyan-400");
+      }
+    });
+
+    // --- NEW: Reset everything when the audio finishes playing ---
+    this.audio.addEventListener("ended", () => {
+      this.playBtn.innerText = "▶";
+      this.playBtn.classList.remove("text-cyan-400");
+      this.audio.currentTime = 0; // Reset track to beginning
+      this.seeker.value = 0;      // Reset visual seeker bar
+    });
+    // -------------------------------------------------------------
+
+    this.audio.addEventListener("timeupdate", () => {
+      if (!isNaN(this.audio.duration)) {
+        this.seeker.value = (this.audio.currentTime / this.audio.duration) * 100;
+        let mins = Math.floor(this.audio.currentTime / 60);
+        let secs = Math.floor(this.audio.currentTime % 60).toString().padStart(2, '0');
+        this.timeDisplay.innerText = `${mins}:${secs}`;
+      }
+    });
+
+    this.seeker.addEventListener("input", (e) => {
+      this.audio.currentTime = (e.target.value / 100) * this.audio.duration;
+    });
+
+    this.volume.addEventListener("input", (e) => {
+      this.audio.volume = e.target.value;
+    });
+
+    this.speed.addEventListener("change", (e) => {
+      this.audio.playbackRate = e.target.value;
+    });
+  }
+}
 // =========================================================================
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")

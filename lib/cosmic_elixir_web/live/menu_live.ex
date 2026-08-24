@@ -94,7 +94,7 @@ defmodule CosmicElixirWeb.MenuLive do
 
           <%= for level <- @current_levels do %>
             <%= if level.status == :unlocked do %>
-              <button class="border border-cyan-700 p-6 hover:bg-cyan-900/50 transition-colors group">
+              <button phx-click="start_level" phx-value-id={level.id} class="border border-cyan-700 p-6 hover:bg-cyan-900/50 transition-colors group">
                 <div class="font-space font-bold text-2xl text-cyan-400 mb-2 group-hover:text-white tracking-wider">
                   Level <%= level.num %>
                 </div>
@@ -143,6 +143,11 @@ defmodule CosmicElixirWeb.MenuLive do
       </div>
     </div>
 
+    <!-- ================= LEVEL 01 GAMEPLAY ================= -->
+    <div :if={@screen == :level_01} class="absolute inset-0 z-20 flex items-center justify-center p-8 bg-black/60 backdrop-blur-sm">
+      <.live_component module={CosmicElixirWeb.Level01Component} id="level_1_terminal" />
+    </div>
+
     <!-- Audio Toggle Button -->
     <button
       phx-click="toggle_mute"
@@ -151,7 +156,7 @@ defmodule CosmicElixirWeb.MenuLive do
         if(@is_muted, do: "border-red-900 text-red-500", else: "border-cyan-900 text-cyan-500")
       ]}
     >
-      <%= if @is_muted, do: "[ AUDIO: OFF ]", else: "[ AUDIO: ON ]" %>
+      <%= if @is_muted, do: "AUX: OFF", else: "AUX: ON" %>
     </button>
     """
   end
@@ -205,6 +210,56 @@ defmodule CosmicElixirWeb.MenuLive do
       |> assign(:page, socket.assigns.page - 1)
       |> push_event("play_sfx", %{file: "/audio/andressamd-pop-click-576326.mp3"})
 
+    {:noreply, socket}
+  end
+
+  # Intercepts the click on "Level 01" and opens the terminal
+  def handle_event("start_level", %{"id" => "1"}, socket) do
+    socket =
+      socket
+      |> assign(:screen, :level_01)
+      |> push_event("play_sfx", %{file: "/audio/andressamd-pop-click-576326.mp3"})
+    {:noreply, socket}
+  end
+
+  # Catch-all for clicking Levels 2-9 before we build them
+  def handle_event("start_level", _, socket), do: {:noreply, socket}
+
+  # Catches the "Abort" message from the component
+  def handle_info(:return_to_menu, socket) do
+    socket =
+      socket
+      |> assign(:screen, :levels_menu)
+      |> push_event("play_sfx", %{file: "/audio/andressamd-pop-click-576326.mp3"})
+    {:noreply, socket}
+  end
+
+  # Catches the "SUCCESS" message from the component
+  def handle_info({:level_complete, 1}, socket) do
+    # 1. Save progress to JSON! Unlock Level 2.
+    CosmicElixir.SaveState.unlock_level(2)
+
+    # 2. Re-read the save file to update the UI
+    save_data = CosmicElixir.SaveState.read_save()
+
+    # 3. Update the levels list in memory so Level 2 drops its "LOCKED" status
+    updated_levels = Enum.map(socket.assigns.levels, fn level ->
+      status = if level.id in save_data.unlocked_levels, do: :unlocked, else: :locked
+      Map.put(level, :status, status)
+    end)
+
+    # 4. Return to the level select screen with a victory sound!
+    socket =
+      socket
+      |> assign(screen: :levels_menu, levels: updated_levels)
+      |> push_event("play_sfx", %{file: "/audio/andressamd-pop-click-576326.mp3"})
+
+    {:noreply, socket}
+  end
+
+  # Catches the delayed compile message from Level 1 and forwards it back to the component!
+  def handle_info({:execute_compile, code}, socket) do
+    send_update(CosmicElixirWeb.Level01Component, id: "level_1_terminal", execute_compile: code)
     {:noreply, socket}
   end
 end
