@@ -181,7 +181,7 @@ defmodule CosmicElixirWeb.MenuLive do
 
     <!-- ================= LEVEL 01 GAMEPLAY ================= -->
     <div :if={@screen == :level_01} class="absolute inset-0 z-20 flex items-center justify-center p-8 bg-black/60 backdrop-blur-sm">
-      <.live_component module={CosmicElixirWeb.Level001Component} id="level_1_terminal" />
+      <.live_component module={CosmicElixirWeb.GameEngineComponent} id="level_1_terminal" level_module={CosmicElixir.Curriculum.Levels.L001_Station} />
     </div>
 
     <!-- Audio Toggle Button (Global) -->
@@ -314,7 +314,13 @@ defmodule CosmicElixirWeb.MenuLive do
 
   # Catches the delayed compile message from Level 1 and forwards it back to the component!
   def handle_info({:execute_compile, code}, socket) do
-    send_update(CosmicElixirWeb.Level001Component, id: "level_1_terminal", execute_compile: code)
+    send_update(CosmicElixirWeb.GameEngineComponent, id: "level_1_terminal", execute_compile: code)
+    {:noreply, socket}
+  end
+
+  # Catches the delayed TEST message from the Game Engine and forwards it back!
+  def handle_info({:execute_test, vfs}, socket) do
+    send_update(CosmicElixirWeb.GameEngineComponent, id: "level_1_terminal", execute_test: vfs)
     {:noreply, socket}
   end
 end

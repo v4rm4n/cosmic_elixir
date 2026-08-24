@@ -187,6 +187,8 @@ Hooks.MonacoEditor = {
         // Sync Monaco text back to the hidden input
         this.editor.onDidChangeModelContent(() => {
           hiddenInput.value = this.editor.getValue();
+          // Tell LiveView the form changed so it auto-saves to the Virtual File System!
+          hiddenInput.dispatchEvent(new Event('input', {bubbles: true}));
         });
       });
     }
