@@ -1,0 +1,461 @@
+PS C:\Users\v4rm4n> mix archive.install hex phx_new
+Resolving Hex dependencies...
+Resolution completed in 0.021s
+New:
+  phx_new 1.8.12
+* Getting phx_new (Hex package)
+All dependencies have been fetched
+Compiling 12 files (.ex)
+Generated phx_new app
+Generated archive "phx_new-1.8.12.ez" with MIX_ENV=prod
+Do you trust and want to install "phx_new-1.8.12.ez"? [Yn]
+* creating c:/Users/v4rm4n/.mix/archives/phx_new-1.8.12
+PS C:\Users\v4rm4n> mix phx.new cosmic_elixir
+* creating cosmic_elixir/lib/cosmic_elixir/application.ex
+* creating cosmic_elixir/lib/cosmic_elixir.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web/controllers/error_json.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web/endpoint.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web/router.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web/telemetry.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web.ex
+* creating cosmic_elixir/mix.exs
+* creating cosmic_elixir/README.md
+* creating cosmic_elixir/.formatter.exs
+* creating cosmic_elixir/.gitignore
+* creating cosmic_elixir/test/support/conn_case.ex
+* creating cosmic_elixir/test/test_helper.exs
+* creating cosmic_elixir/test/cosmic_elixir_web/controllers/error_json_test.exs
+* creating cosmic_elixir/lib/cosmic_elixir/repo.ex
+* creating cosmic_elixir/priv/repo/migrations/.formatter.exs
+* creating cosmic_elixir/priv/repo/seeds.exs
+* creating cosmic_elixir/test/support/data_case.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web/controllers/error_html.ex
+* creating cosmic_elixir/test/cosmic_elixir_web/controllers/error_html_test.exs
+* creating cosmic_elixir/lib/cosmic_elixir_web/components/core_components.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web/controllers/page_controller.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web/controllers/page_html.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web/controllers/page_html/home.html.heex
+* creating cosmic_elixir/test/cosmic_elixir_web/controllers/page_controller_test.exs
+* creating cosmic_elixir/lib/cosmic_elixir_web/components/layouts/root.html.heex
+* creating cosmic_elixir/lib/cosmic_elixir_web/components/layouts.ex
+* creating cosmic_elixir/priv/static/images/logo.svg
+* creating cosmic_elixir/lib/cosmic_elixir/mailer.ex
+* creating cosmic_elixir/lib/cosmic_elixir_web/gettext.ex
+* creating cosmic_elixir/priv/gettext/en/LC_MESSAGES/errors.po
+* creating cosmic_elixir/priv/gettext/errors.pot
+* creating cosmic_elixir/priv/static/robots.txt
+* creating cosmic_elixir/priv/static/favicon.ico
+* creating cosmic_elixir/assets/js/app.js
+* creating cosmic_elixir/assets/vendor/topbar.js
+* creating cosmic_elixir/assets/tsconfig.json
+* creating cosmic_elixir/assets/css/app.css
+* creating cosmic_elixir/assets/vendor/heroicons.js
+* initializing git repository
+
+Fetch and install dependencies? [Yn]
+* running mix deps.get
+
+We are almost there! The following steps are missing:
+
+    $ cd cosmic_elixir
+    $ mix deps.get
+
+Then configure your database in config/dev.exs and run:
+
+    $ mix ecto.create
+
+Start your Phoenix app with:
+
+    $ mix phx.server
+
+You can also run your app inside IEx (Interactive Elixir) as:
+
+    $ iex -S mix phx.server
+
+PS C:\Users\v4rm4n\cosmic_elixir> mix deps.get
+* Updating heroicons (https://github.com/tailwindlabs/heroicons.git - v2.2.0)
+remote: Enumerating objects: 1, done.
+remote: Counting objects: 100% (1/1), done.
+remote: Total 1 (delta 0), reused 1 (delta 0), pack-reused 0 (from 0)
+* Updating daisyui (https://github.com/saadeghi/daisyui.git - v5.5.20)
+remote: Enumerating objects: 1, done.
+remote: Counting objects: 100% (1/1), done.
+remote: Total 1 (delta 0), reused 1 (delta 0), pack-reused 0 (from 0)
+Resolving Hex dependencies...
+Resolution completed in 1.584s
+New:
+  bandit 1.12.5
+  cc_precompiler 0.1.11
+  db_connection 2.10.2
+  decimal 3.1.1
+  dns_cluster 0.2.0
+  ecto 3.14.2
+  ecto_sql 3.14.0
+  elixir_make 0.10.0
+  esbuild 0.10.0
+  expo 1.1.1
+  file_system 1.1.1
+  finch 0.23.0
+  fine 0.1.6
+  gettext 1.0.2
+  hpax 1.0.4
+  idna 7.1.0
+  jason 1.4.5
+  lazy_html 0.1.12
+  mime 2.0.7
+  mint 1.9.3
+  nimble_options 1.1.1
+  nimble_pool 1.1.0
+  phoenix 1.8.12
+  phoenix_ecto 4.7.0
+  phoenix_html 4.3.0
+  phoenix_live_dashboard 0.8.7
+  phoenix_live_reload 1.7.0
+  phoenix_live_view 1.2.10
+  phoenix_pubsub 2.2.0
+  phoenix_template 1.0.4
+  plug 1.20.3
+  plug_crypto 2.2.0
+  postgrex 0.22.4
+  req 0.7.3
+  swoosh 1.28.0
+  tailwind 0.5.1
+  telemetry 1.4.2
+  telemetry_metrics 1.1.0
+  telemetry_poller 1.3.0
+  thousand_island 1.5.0
+  websock 0.5.3
+  websock_adapter 0.6.0
+* Getting phoenix (Hex package)
+* Getting phoenix_ecto (Hex package)
+* Getting ecto_sql (Hex package)
+* Getting postgrex (Hex package)
+* Getting phoenix_html (Hex package)
+* Getting phoenix_live_reload (Hex package)
+* Getting phoenix_live_view (Hex package)
+* Getting lazy_html (Hex package)
+* Getting phoenix_live_dashboard (Hex package)
+* Getting esbuild (Hex package)
+* Getting tailwind (Hex package)
+* Getting swoosh (Hex package)
+* Getting req (Hex package)
+* Getting telemetry_metrics (Hex package)
+* Getting telemetry_poller (Hex package)
+* Getting gettext (Hex package)
+* Getting jason (Hex package)
+* Getting dns_cluster (Hex package)
+* Getting bandit (Hex package)
+* Getting hpax (Hex package)
+* Getting plug (Hex package)
+* Getting telemetry (Hex package)
+* Getting thousand_island (Hex package)
+* Getting websock (Hex package)
+* Getting mime (Hex package)
+* Getting plug_crypto (Hex package)
+* Getting expo (Hex package)
+* Getting finch (Hex package)
+* Getting mint (Hex package)
+* Getting nimble_options (Hex package)
+* Getting nimble_pool (Hex package)
+* Getting idna (Hex package)
+* Getting cc_precompiler (Hex package)
+* Getting elixir_make (Hex package)
+* Getting fine (Hex package)
+* Getting phoenix_template (Hex package)
+* Getting file_system (Hex package)
+* Getting db_connection (Hex package)
+* Getting decimal (Hex package)
+* Getting ecto (Hex package)
+* Getting phoenix_pubsub (Hex package)
+* Getting websock_adapter (Hex package)
+PS C:\Users\v4rm4n\cosmic_elixir> mix deps.compile
+==> file_system
+Compiling 7 files (.ex)
+Generated file_system app
+==> mime
+Compiling 1 file (.ex)
+Generated mime app
+==> nimble_options
+Compiling 3 files (.ex)
+Generated nimble_options app
+==> plug_crypto
+Compiling 5 files (.ex)
+Generated plug_crypto app
+==> hpax
+Compiling 4 files (.ex)
+Generated hpax app
+==> mint
+Compiling 1 file (.erl)
+Compiling 19 files (.ex)
+Generated mint app
+==> decimal
+Compiling 4 files (.ex)
+Generated decimal app
+==> jason
+Compiling 10 files (.ex)
+Generated jason app
+==> esbuild
+Compiling 4 files (.ex)
+Generated esbuild app
+==> cosmic_elixir
+===> Analyzing applications...
+===> Compiling idna
+===> Analyzing applications...
+===> Compiling telemetry
+==> telemetry_metrics
+Compiling 7 files (.ex)
+     warning: unused require Logger
+     │
+ 392 │   require Logger
+     │   ~
+     │
+     └─ lib/telemetry_metrics.ex:392:3
+
+Generated telemetry_metrics app
+==> cosmic_elixir
+===> Analyzing applications...
+===> Compiling telemetry_poller
+==> thousand_island
+Compiling 18 files (.ex)
+Generated thousand_island app
+==> db_connection
+Compiling 18 files (.ex)
+Generated db_connection app
+==> ecto
+Compiling 56 files (.ex)
+Generated ecto app
+==> phoenix_html
+Compiling 6 files (.ex)
+Generated phoenix_html app
+==> phoenix_template
+Compiling 4 files (.ex)
+     warning: the variable "prefix_size" is accessed inside size(...) of a bitstring but it was defined outside of the match. You must precede it with the pin operator
+     │
+ 505 │       <<prefix::binary-size(prefix_size), ^suffix::binary>> -> prefix
+     │                             ~
+     │
+     └─ lib/phoenix/template.ex:505:29: Phoenix.Template.unsuffix/2
+
+Generated phoenix_template app
+==> expo
+Compiling 2 files (.erl)
+Compiling 22 files (.ex)
+Generated expo app
+==> gettext
+Compiling 18 files (.ex)
+     warning: this clause in cond will never match:
+
+         not is_binary(locale)
+
+     since it has type:
+
+         dynamic(false)
+
+     where "locale" was given the types:
+
+         # type: binary()
+         # from: lib/gettext.ex:806:28
+         locale
+
+         # type: binary()
+         # from: lib/gettext.ex:806:41
+         is_binary(locale)
+
+     type warning found at:
+     │
+ 808 │       not is_binary(locale) ->
+     │                             ~
+     │
+     └─ lib/gettext.ex:808:29: Gettext.put_locale!/2
+
+     warning: the following clause is redundant:
+
+         defp ensure_empty_msgstr!(%Expo.Message.Plural{} = message)
+
+     it has type:
+
+         dynamic(%Expo.Message.Plural{})
+
+     previous clauses have already matched on the following types:
+
+         %Expo.Message.Singular{}
+         %Expo.Message.Plural{}
+
+     │
+ 391 │   defp ensure_empty_msgstr!(%Message.Plural{} = message) do
+     │        ~
+     │
+     └─ lib/gettext/extractor.ex:391:8: Gettext.Extractor.ensure_empty_msgstr!/1
+
+     warning: Kernel.ParallelCompiler.async/1 is deprecated. Use `pmap/2` instead
+     │
+ 426 │               Kernel.ParallelCompiler.async(fn ->
+     │                                       ~
+     │
+     └─ lib/gettext/compiler.ex:426:39: Gettext.Compiler.compile_po_files/3
+
+Generated gettext app
+==> phoenix_pubsub
+Compiling 12 files (.ex)
+Generated phoenix_pubsub app
+==> dns_cluster
+Compiling 1 file (.ex)
+     warning: comparison between distinct types found:
+
+         net_state.started != :no
+
+     given types:
+
+         dynamic(not :no) != :no
+
+     where "net_state" was given the types:
+
+         # type: dynamic()
+         # from: lib/dns_cluster.ex:207:8
+         net_state
+
+         # type: dynamic(not false and not nil)
+         # from: lib/dns_cluster.ex:207:8
+         net_state
+
+         # type: dynamic(%{..., started: term()})
+         # from: lib/dns_cluster.ex:210:25
+         net_state.started == :no
+
+         # type: dynamic(%{..., started: not :no})
+         # from: lib/dns_cluster.ex:220:25
+         net_state.started == :no
+
+     While Elixir can compare across all types, you are comparing across types which are always disjoint, and the result is either always true or always false
+
+     type warning found at:
+     │
+ 221 │           (!release? and net_state.started != :no and net_state[:name_domain] != :longnames) ->
+     │                                            ~
+     │
+     └─ lib/dns_cluster.ex:221:44: DNSCluster.warn_on_invalid_dist/0
+
+Generated dns_cluster app
+==> plug
+Compiling 1 file (.erl)
+Compiling 42 files (.ex)
+Generated plug app
+warning: "xref: [exclude: ...]" in your mix.exs file is deprecated, instead use: "elixirc_options: [no_warn_undefined: ...]"
+  (mix 1.20.3) lib/mix/tasks/compile.elixir.ex:243: Mix.Tasks.Compile.Elixir.xref_exclude_opts/2
+  (mix 1.20.3) lib/mix/tasks/compile.elixir.ex:142: Mix.Tasks.Compile.Elixir.run/1
+  (mix 1.20.3) lib/mix/task.ex:502: anonymous fn/3 in Mix.Task.run_task/5
+  (mix 1.20.3) lib/mix/task.compiler.ex:299: Mix.Task.Compiler.run_compiler/2
+  (mix 1.20.3) lib/mix/task.compiler.ex:287: Mix.Task.Compiler.run/4
+  (mix 1.20.3) lib/mix/tasks/compile.all.ex:75: Mix.Tasks.Compile.All.do_run/2
+
+==> postgrex
+Compiling 70 files (.ex)
+Generated postgrex app
+warning: "xref: [exclude: ...]" in your mix.exs file is deprecated, instead use: "elixirc_options: [no_warn_undefined: ...]"
+  (mix 1.20.3) lib/mix/tasks/compile.elixir.ex:243: Mix.Tasks.Compile.Elixir.xref_exclude_opts/2
+  (mix 1.20.3) lib/mix/tasks/compile.elixir.ex:142: Mix.Tasks.Compile.Elixir.run/1
+  (mix 1.20.3) lib/mix/task.ex:502: anonymous fn/3 in Mix.Task.run_task/5
+  (mix 1.20.3) lib/mix/task.compiler.ex:299: Mix.Task.Compiler.run_compiler/2
+  (mix 1.20.3) lib/mix/task.compiler.ex:287: Mix.Task.Compiler.run/4
+  (mix 1.20.3) lib/mix/tasks/compile.all.ex:75: Mix.Tasks.Compile.All.do_run/2
+
+==> phoenix_ecto
+Compiling 7 files (.ex)
+Generated phoenix_ecto app
+==> ecto_sql
+Compiling 25 files (.ex)
+Generated ecto_sql app
+==> nimble_pool
+Compiling 2 files (.ex)
+Generated nimble_pool app
+==> finch
+Compiling 23 files (.ex)
+Generated finch app
+==> req
+Compiling 24 files (.ex)
+Generated req app
+==> tailwind
+Compiling 3 files (.ex)
+Generated tailwind app
+==> websock
+Compiling 1 file (.ex)
+Generated websock app
+==> bandit
+Compiling 54 files (.ex)
+Generated bandit app
+==> swoosh
+Compiling 62 files (.ex)
+Generated swoosh app
+==> websock_adapter
+Compiling 4 files (.ex)
+Generated websock_adapter app
+==> phoenix
+Compiling 74 files (.ex)
+Generated phoenix app
+==> phoenix_live_reload
+Compiling 5 files (.ex)
+Generated phoenix_live_reload app
+==> phoenix_live_view
+Compiling 55 files (.ex)
+Generated phoenix_live_view app
+warning: "xref: [exclude: ...]" in your mix.exs file is deprecated, instead use: "elixirc_options: [no_warn_undefined: ...]"
+  (mix 1.20.3) lib/mix/tasks/compile.elixir.ex:243: Mix.Tasks.Compile.Elixir.xref_exclude_opts/2
+  (mix 1.20.3) lib/mix/tasks/compile.elixir.ex:142: Mix.Tasks.Compile.Elixir.run/1
+  (mix 1.20.3) lib/mix/task.ex:502: anonymous fn/3 in Mix.Task.run_task/5
+  (mix 1.20.3) lib/mix/task.compiler.ex:299: Mix.Task.Compiler.run_compiler/2
+  (mix 1.20.3) lib/mix/task.compiler.ex:287: Mix.Task.Compiler.run/4
+  (mix 1.20.3) lib/mix/tasks/compile.all.ex:75: Mix.Tasks.Compile.All.do_run/2
+
+==> phoenix_live_dashboard
+Compiling 36 files (.ex)
+Generated phoenix_live_dashboard app
+Generated phoenix_live_dashboard app
+PS C:\Users\v4rm4n\cosmic_elixir> docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+PS C:\Users\v4rm4n\cosmic_elixir> docker run -d --name postgres -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres
+Unable to find image 'postgres:latest' locally
+latest: Pulling from library/postgres
+26c307b5e35a: Pull complete
+05f63dbab933: Pull complete
+a4edcba0bccb: Pull complete
+0418a1024c20: Pull complete
+dea17d67b330: Pull complete
+32a162df1425: Pull complete
+fdc476d11914: Pull complete
+819c67f68608: Pull complete
+3a148fcff7f0: Pull complete
+c87d25da910b: Pull complete
+3220d19f365a: Pull complete
+82bf5df0bf96: Pull complete
+4c85fe314a1e: Pull complete
+e4ebe57bb0a4: Download complete
+3ff5c55f9ec8: Download complete
+Digest: sha256:06cad38a5d9f5d24b4d83d86def30795d5e4b757fedbf5281172b576dedcd941
+Status: Downloaded newer image for postgres:latest
+67c615cffdb5640ff396278713d275e9906784e4accef9159ba08ed293f458be
+PS C:\Users\v4rm4n\cosmic_elixir> mix ecto.create
+Compiling 15 files (.ex)
+warning: Failed to symlink node_modules folder for colocated assets: :eperm
+
+See the documentation for Phoenix.LiveView.ColocatedJS for details.
+
+On Windows, you can address this issue by starting your Windows terminal at least once
+with "Run as Administrator" and then running your Phoenix application.
+
+If you don't use colocated hooks / js / css or you don't need to import files from "assets/node_modules"
+in your colocated assets, you can simply disable this warning by setting
+
+    config :phoenix_live_view, :colocated_assets,
+      disable_symlink_warning: true
+
+
+  (phoenix_live_view 1.2.10) lib/mix/tasks/compile/phoenix_live_view.ex:24: anonymous fn/1 in Mix.Tasks.Compile.PhoenixLiveView.run/1
+  (elixir 1.20.3) lib/enum.ex:2622: Enum."-reduce/3-lists^foldl/2-0-"/3
+  (mix 1.20.3) lib/mix/task.compiler.ex:287: Mix.Task.Compiler.run/4
+  (mix 1.20.3) lib/mix/tasks/compile.all.ex:75: Mix.Tasks.Compile.All.do_run/2
+  (mix 1.20.3) lib/mix/sync/lock.ex:122: Mix.Sync.Lock.with_lock/3
+  (mix 1.20.3) lib/mix/task.ex:502: anonymous fn/3 in Mix.Task.run_task/5
+
+Generated cosmic_elixir app
+The database for CosmicElixir.Repo has been created
+PS C:\Users\v4rm4n\cosmic_elixir>
