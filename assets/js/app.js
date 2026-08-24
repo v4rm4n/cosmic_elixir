@@ -293,6 +293,58 @@ Hooks.StationLog = {
     });
   }
 }
+
+// Add this right below your MonacoEditor and IexTerminal hooks!
+Hooks.PanelResizer = {
+  mounted() {
+    this.isResizing = false;
+    this.targetPane = document.getElementById(this.el.dataset.target);
+    this.direction = this.el.dataset.direction;
+
+    this.onMouseMove = (e) => {
+      if (!this.isResizing) return;
+      let dx = e.clientX - this.startX;
+      
+      // If we are dragging Resizer 1 (Left), we expand Explorer.
+      // If we are dragging Resizer 2 (Right), we expand IEx.
+      let newWidth = this.direction === "left" 
+        ? this.startWidth + dx 
+        : this.startWidth - dx;
+
+      // Prevent panels from being crushed entirely
+      if (newWidth < 150) newWidth = 150;
+      if (newWidth > window.innerWidth * 0.6) newWidth = window.innerWidth * 0.6;
+
+      this.targetPane.style.width = `${newWidth}px`;
+      this.targetPane.style.flex = `0 0 ${newWidth}px`; // Lock the flex width
+      
+      // Force Monaco Editor to snap to the new layout immediately
+      window.dispatchEvent(new Event('resize')); 
+    };
+
+    this.onMouseUp = () => {
+      if (this.isResizing) {
+        this.isResizing = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        document.removeEventListener('mousemove', this.onMouseMove);
+        document.removeEventListener('mouseup', this.onMouseUp);
+      }
+    };
+
+    this.el.addEventListener('mousedown', (e) => {
+      this.isResizing = true;
+      this.startX = e.clientX;
+      this.startWidth = this.targetPane.getBoundingClientRect().width;
+      
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+      
+      document.addEventListener('mousemove', this.onMouseMove);
+      document.addEventListener('mouseup', this.onMouseUp);
+    });
+  }
+}
 // =========================================================================
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
