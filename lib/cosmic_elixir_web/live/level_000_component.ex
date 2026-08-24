@@ -30,21 +30,19 @@ defmodule CosmicElixirWeb.Level000Component do
       </style>
 
       <!-- ================= STEP 1: AUDIO PLAYER ================= -->
-      <div class={["transition-all duration-500", if(@step != 1, do: "opacity-30 grayscale pointer-events-none", else: "ring-2 ring-cyan-400 bg-cyan-900/20 z-10 relative")]}>
-
+      <div class={[
+        "transition-all duration-500",
+        if(@step == 1, do: "ring-2 ring-cyan-400 bg-cyan-900/20 z-10 relative"),
+        if(@step not in [1, 4], do: "opacity-30 grayscale pointer-events-none")
+      ]}>
         <div phx-hook="StationLog" id="station-log-player" class="border-b border-cyan-900/50 p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-space">
           <audio src="/audio/game/00_houston.mp3"></audio>
-
           <div class="flex items-center gap-4 w-full md:w-auto flex-grow">
             <span class="text-cyan-500 font-bold uppercase tracking-widest whitespace-nowrap">Log.000_Playback</span>
-
-            <!-- Added phx-click to automatically advance the step when played! -->
             <button id="log-play" phx-click="advance_step_1" phx-target={@myself} class="hover:text-cyan-300 transition-colors tracking-widest w-12 text-2xl transform hover:scale-110 flex justify-center">▶</button>
-
             <input type="range" id="log-seeker" value="0" max="100" class="flex-grow h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-cyan-500 min-w-[100px]" />
             <span id="log-time" class="text-gray-400 w-10 text-right">0:00</span>
           </div>
-
           <div class="flex items-center gap-4 text-gray-400 w-full md:w-auto justify-between">
             <div class="flex items-center gap-2">
               <span>VOL:</span>
@@ -53,7 +51,6 @@ defmodule CosmicElixirWeb.Level000Component do
           </div>
         </div>
 
-        <!-- Step 1 Tooltip -->
         <div :if={@step == 1} class="absolute top-16 left-4 bg-black border border-cyan-500 p-4 shadow-[0_0_20px_rgba(34,211,238,0.4)] z-50 animate-pulse pointer-events-none">
           <p class="text-cyan-300 mb-2 uppercase tracking-widest">>> Task: Audio Calibration</p>
           <p class="text-gray-400 text-xs">Click the PLAY [ ▶ ] button to test the comms link.</p>
@@ -63,7 +60,11 @@ defmodule CosmicElixirWeb.Level000Component do
       <div class="flex flex-col lg:flex-row flex-grow overflow-hidden relative">
 
         <!-- ================= STEP 2: CODE EDITOR ================= -->
-        <div class={["w-full lg:w-1/2 flex flex-col border-b lg:border-b-0 lg:border-r border-cyan-900/50 bg-[#0a0a0c] transition-all duration-500 min-h-[40vh]", if(@step != 2, do: "opacity-30 grayscale pointer-events-none", else: "ring-2 ring-cyan-400 bg-cyan-900/10 z-10 relative")]}>
+        <div class={[
+          "w-full lg:w-1/2 flex flex-col border-b lg:border-b-0 lg:border-r border-cyan-900/50 bg-[#0a0a0c] transition-all duration-500 min-h-[40vh]",
+          if(@step == 2, do: "ring-2 ring-cyan-400 bg-cyan-900/10 z-10 relative"),
+          if(@step not in [2, 4], do: "opacity-30 grayscale pointer-events-none")
+        ]}>
           <div class="p-4 lg:p-5 bg-cyan-950/20 border-b border-cyan-900/50 flex justify-between items-start">
             <h3 class="text-cyan-400 font-bold uppercase tracking-widest font-space">Mainframe Editor</h3>
           </div>
@@ -84,17 +85,25 @@ defmodule CosmicElixirWeb.Level000Component do
             </button>
           </form>
 
-          <!-- Step 2 Tooltip -->
           <div :if={@step == 2} class="absolute top-1/4 left-1/2 -translate-x-1/2 bg-black border border-cyan-500 p-4 shadow-[0_0_20px_rgba(34,211,238,0.4)] z-50 animate-pulse w-3/4 pointer-events-none">
             <p class="text-cyan-300 mb-2 uppercase tracking-widest">>> Task: Engine Ignition</p>
             <p class="text-gray-400 text-xs">Write a line of code in the Monaco Editor (e.g. <span class="text-pink-400">IO</span>.puts("Hello")) and click <strong>[ Compile Module ]</strong>.</p>
           </div>
         </div>
 
-        <!-- ================= STEP 3: IEx CONSOLE ================= -->
-        <div class={["w-full lg:w-1/2 flex flex-col bg-[#050505] transition-all duration-500 min-h-[40vh]", if(@step != 3, do: "opacity-30 grayscale pointer-events-none", else: "ring-2 ring-cyan-400 bg-cyan-900/10 z-10 relative")]}>
-          <div class="p-4 lg:p-5 bg-gray-900/30 border-b border-gray-800">
+        <!-- ================= STEP 3 & 4: IEx CONSOLE ================= -->
+        <div class={[
+          "w-full lg:w-1/2 flex flex-col bg-[#050505] transition-all duration-500 min-h-[40vh]",
+          if(@step == 3, do: "ring-2 ring-cyan-400 bg-cyan-900/10 z-10 relative"),
+          if(@step not in [3, 4], do: "opacity-30 grayscale pointer-events-none")
+        ]}>
+          <div class="p-4 lg:p-5 bg-gray-900/30 border-b border-gray-800 flex justify-between items-center shrink-0">
             <h3 class="text-gray-500 uppercase tracking-widest font-space text-xs truncate">IEx Console Session</h3>
+
+            <!-- NEW FINISH BUTTON OUT OF THE WAY! -->
+            <button :if={@step == 4} phx-click="complete_tutorial" phx-target={@myself} class="text-green-400 hover:text-white border border-green-500 bg-green-900/30 hover:bg-green-600 transition-colors px-4 py-1.5 text-[10px] md:text-xs uppercase tracking-widest font-bold shadow-[0_0_15px_rgba(34,197,94,0.4)] animate-pulse">
+              [ Complete Setup ]
+            </button>
           </div>
 
           <div id="iex-output" class="flex-grow p-4 lg:p-5 overflow-y-auto space-y-1 font-code text-[14px]">
@@ -110,33 +119,21 @@ defmodule CosmicElixirWeb.Level000Component do
 
           <form phx-submit="run_iex" phx-target={@myself} class="flex items-center p-4 border-t border-gray-800 bg-[#0a0a0c] shrink-0 overflow-hidden">
             <span class="text-cyan-600 mr-3 font-code font-bold flex-shrink-0">iex></span>
-            <input type="text" name="command" id="iex-input" phx-hook="IexTerminal" autocomplete="off" spellcheck="false" placeholder="Enter command..." class="flex-grow bg-transparent text-gray-200 font-code outline-none border-none focus:ring-0 p-0 placeholder-gray-700 min-w-[200px]" />
+            <input type="text" name="command" id="iex-input" phx-hook="IexTerminal" autocomplete="off" spellcheck="false" placeholder="Enter command..." class="flex-grow bg-transparent text-gray-200 font-code outline-none border-none focus:ring-0 p-0 placeholder-gray-700 min-w-[200px]" disabled={@step == 4} />
           </form>
 
-          <!-- Step 3 Tooltip -->
           <div :if={@step == 3} class="absolute top-1/4 left-1/2 -translate-x-1/2 bg-black border border-cyan-500 p-4 shadow-[0_0_20px_rgba(34,211,238,0.4)] z-50 animate-pulse w-3/4 pointer-events-none">
             <p class="text-cyan-300 mb-2 uppercase tracking-widest">>> Task: BEAM Execution</p>
             <p class="text-gray-400 text-xs">Verify terminal logic. Type <strong class="text-green-400">1 + 1</strong> and press ENTER to evaluate.</p>
           </div>
         </div>
       </div>
-
-      <!-- ================= STEP 4: COMPLETION OVERLAY ================= -->
-      <div :if={@step == 4} class="absolute inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center pointer-events-auto">
-        <h2 class="text-4xl text-cyan-400 font-space font-bold tracking-widest uppercase drop-shadow-[0_0_15px_rgba(34,211,238,0.5)] mb-4 animate-pulse">Diagnostics Complete</h2>
-        <p class="text-gray-300 font-mono mb-8">System is calibrated and ready for primary directives.</p>
-        <button phx-click="complete_tutorial" phx-target={@myself} class="border-2 border-cyan-500 bg-cyan-900/30 hover:bg-cyan-500 hover:text-black text-cyan-300 px-8 py-4 font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105">
-          [ Progress to Level 001 ]
-        </button>
-      </div>
-
     </div>
     """
   end
 
   # --- Event Handlers ---
 
-  # User clicks play on the audio player
   def handle_event("advance_step_1", _, socket) do
     if socket.assigns.step == 1 do
       {:noreply, assign(socket, step: 2)}
@@ -145,13 +142,11 @@ defmodule CosmicElixirWeb.Level000Component do
     end
   end
 
-  # User hits compile on the Monaco editor
   def handle_event("compile_code", %{"code" => code}, socket) do
     Process.send_after(self(), {:execute_compile_0, code}, 800)
     {:noreply, assign(socket, compiling?: true, user_code: code)}
   end
 
-  # User enters a command in IEx
   def handle_event("run_iex", %{"command" => cmd}, socket) do
     input_log = %{type: :input, text: cmd}
     {status, result} = safe_eval(cmd)
@@ -165,14 +160,12 @@ defmodule CosmicElixirWeb.Level000Component do
     new_logs = socket.assigns.iex_logs ++ [input_log, output_log]
     socket = assign(socket, :iex_logs, new_logs)
 
-    # Clean the string of spaces to check if they typed 1+1 or if the result is 2
     clean_cmd = String.replace(cmd, " ", "")
 
     if clean_cmd == "1+1" or result == "2" do
-      # SUCCESS! Unlock Step 4
+      # SUCCESS! Unlock Step 4 (No overlay anymore, just the finish button)
       {:noreply, assign(socket, step: 4)}
     else
-      # Wrong command, clear the input so they can try again
       {:noreply, push_event(socket, "clear_iex", %{})}
     end
   end
@@ -194,7 +187,6 @@ defmodule CosmicElixirWeb.Level000Component do
         :error -> %{type: :error, text: result}
       end
 
-    # Turn off compiler, post logs, and automatically jump to STEP 3!
     {:ok, assign(socket, compiling?: false, step: 3, iex_logs: logs ++ [new_log])}
   end
 

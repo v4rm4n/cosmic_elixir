@@ -1,6 +1,9 @@
 defmodule CosmicElixirWeb.GameEngineComponent do
   use CosmicElixirWeb, :live_component
 
+  # Define common SFX paths for easy reuse
+  @sfx_click "/audio/sfx/pop.mp3"
+
   def mount(socket) do
     {:ok, assign(socket, processing: :idle, show_briefing?: true, iex_logs: [])}
   end
@@ -62,7 +65,6 @@ defmodule CosmicElixirWeb.GameEngineComponent do
   def render(assigns) do
     ~H"""
     <div class="w-full max-w-7xl h-[90vh] flex flex-col border border-cyan-900/50 bg-[#050505] shadow-[0_0_50px_rgba(8,145,178,0.2)] font-mono text-sm pointer-events-auto relative">
-
       <style>
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap');
         .font-code { font-family: 'JetBrains Mono', monospace; }
@@ -80,47 +82,99 @@ defmodule CosmicElixirWeb.GameEngineComponent do
       </style>
 
       <!-- MISSION BRIEFING MODAL -->
-      <div :if={@show_briefing?} class="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-8 pointer-events-auto">
+      <div
+        :if={@show_briefing?}
+        class="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-8 pointer-events-auto"
+      >
         <div class="bg-[#0a0a0c] border-2 border-cyan-500 max-w-4xl w-full max-h-[85vh] flex flex-col p-6 md:p-10 shadow-[0_0_40px_rgba(34,211,238,0.3)] relative">
           <h2 class="text-2xl md:text-3xl text-cyan-400 font-space font-bold uppercase tracking-widest mb-6 border-b border-cyan-900/50 pb-4 shrink-0">
-            <%= @title %>
+            {@title}
           </h2>
           <div class="text-gray-300 font-code text-[15px] md:text-base leading-relaxed space-y-6 overflow-y-auto pr-4 cyber-scroll flex-grow break-words">
-            <%= raw(@briefing) %>
+            {raw(@briefing)}
           </div>
 
           <!-- Explicit type="button" added to guarantee click isn't swallowed -->
-          <button type="button" phx-click="toggle_briefing" phx-target={@myself} class="mt-8 w-full py-4 bg-cyan-950/50 hover:bg-cyan-900 text-cyan-400 hover:text-white transition-colors uppercase tracking-widest font-bold border border-cyan-900/50 shrink-0 text-lg shadow-[0_0_15px_rgba(8,145,178,0.2)]">
+          <button
+            type="button"
+            phx-click="toggle_briefing"
+            phx-target={@myself}
+            class="mt-8 w-full py-4 bg-cyan-950/50 hover:bg-cyan-900 text-cyan-400 hover:text-white transition-colors uppercase tracking-widest font-bold border border-cyan-900/50 shrink-0 text-lg shadow-[0_0_15px_rgba(8,145,178,0.2)]"
+          >
             CLOSE
           </button>
         </div>
       </div>
 
       <!-- TOP BAR -->
-      <div phx-hook="StationLog" id="station-log-player" class="bg-cyan-950/40 border-b border-cyan-900/50 p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-space shrink-0">
+      <div
+        phx-hook="StationLog"
+        id="station-log-player"
+        class="bg-cyan-950/40 border-b border-cyan-900/50 p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-space shrink-0"
+      >
         <audio src="/audio/game/00_houston.mp3"></audio>
         <div class="flex items-center gap-4 w-full md:w-auto flex-grow">
           <span class="text-cyan-500 font-bold uppercase tracking-widest whitespace-nowrap">Log_Playback</span>
-          <button id="log-play" class="hover:text-cyan-300 transition-colors tracking-widest w-12 text-2xl transform hover:scale-110 flex justify-center">▶</button>
-          <input type="range" id="log-seeker" value="0" max="100" class="flex-grow h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-cyan-500 min-w-[100px]" />
+          <button
+            id="log-play"
+            class="hover:text-cyan-300 transition-colors tracking-widest w-12 text-2xl transform hover:scale-110 flex justify-center"
+          >▶</button>
+          <input
+            type="range"
+            id="log-seeker"
+            value="0"
+            max="100"
+            class="flex-grow h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-cyan-500 min-w-[100px]"
+          />
           <span id="log-time" class="text-gray-400 w-10 text-right">0:00</span>
         </div>
         <div class="flex items-center gap-4 text-gray-400 w-full md:w-auto justify-between">
-          <div class="flex items-center gap-2"><span>VOL:</span><input type="range" id="log-volume" min="0" max="1" step="0.1" value="0.8" class="w-16 h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-cyan-500" /></div>
-          <div class="flex items-center gap-2"><span>SPD:</span><select id="log-speed" class="bg-transparent border-none outline-none text-cyan-500 cursor-pointer p-0 focus:ring-0"><option value="1" selected>1.0x</option></select></div>
+          <div class="flex items-center gap-2">
+            <span>VOL:</span><input
+              type="range"
+              id="log-volume"
+              min="0"
+              max="1"
+              step="0.1"
+              value="0.8"
+              class="w-16 h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-cyan-500"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <span>SPD:</span><select
+              id="log-speed"
+              class="bg-transparent border-none outline-none text-cyan-500 cursor-pointer p-0 focus:ring-0"
+            ><option value="1" selected>1.0x</option></select>
+          </div>
         </div>
       </div>
 
       <!-- FLATTENED SPLIT VIEW -->
       <div class="flex flex-col lg:flex-row flex-grow overflow-hidden w-full">
-
         <!-- 1. FILE EXPLORER PANE -->
-        <div id="pane-explorer" class="flex flex-col bg-[#050505] shrink-0" style="width: 20%; min-width: 150px;">
-          <div class="p-3 bg-cyan-950/20 border-b border-cyan-900/50 text-[10px] md:text-xs text-cyan-600 font-bold uppercase tracking-widest font-space shrink-0 truncate">Explorer</div>
+        <div
+          id="pane-explorer"
+          class="flex flex-col bg-[#050505] shrink-0"
+          style="width: 20%; min-width: 150px;"
+        >
+          <div class="p-3 bg-cyan-950/20 border-b border-cyan-900/50 text-[10px] md:text-xs text-cyan-600 font-bold uppercase tracking-widest font-space shrink-0 truncate">
+            Explorer
+          </div>
           <div class="flex-grow overflow-y-auto cyber-scroll p-2 space-y-1">
             <%= for {filename, _} <- @vfs do %>
-              <button phx-click="select_file" phx-value-file={filename} phx-target={@myself} class={["w-full text-left px-2 py-2 text-xs font-code transition-colors truncate", if(@active_file == filename, do: "bg-cyan-900/40 text-cyan-300 border-l-2 border-cyan-400", else: "text-gray-500 hover:text-gray-300 hover:bg-white/5")]}>
-                <%= filename %>
+              <button
+                phx-click="select_file"
+                phx-value-file={filename}
+                phx-target={@myself}
+                class={[
+                  "w-full text-left px-2 py-2 text-xs font-code transition-colors truncate",
+                  if(@active_file == filename,
+                    do: "bg-cyan-900/40 text-cyan-300 border-l-2 border-cyan-400",
+                    else: "text-gray-500 hover:text-gray-300 hover:bg-white/5"
+                  )
+                ]}
+              >
+                {filename}
               </button>
             <% end %>
           </div>
@@ -128,24 +182,58 @@ defmodule CosmicElixirWeb.GameEngineComponent do
 
         <!-- RESIZER 1 (Explorer <-> Editor) -->
         <!-- ID added! -->
-        <div id="resizer-explorer" phx-hook="PanelResizer" data-target="pane-explorer" data-direction="left" class="hidden lg:block w-[6px] bg-cyan-900/30 hover:bg-cyan-500 cursor-col-resize shrink-0 transition-colors z-10 border-x border-cyan-900/50"></div>
+        <div
+          id="resizer-explorer"
+          phx-hook="PanelResizer"
+          data-target="pane-explorer"
+          data-direction="left"
+          class="hidden lg:block w-[6px] bg-cyan-900/30 hover:bg-cyan-500 cursor-col-resize shrink-0 transition-colors z-10 border-x border-cyan-900/50"
+        >
+        </div>
 
         <!-- 2. MONACO EDITOR PANE -->
-        <div id="pane-editor" class="flex flex-col flex-grow bg-[#0a0a0c] relative overflow-hidden" style="min-width: 300px;">
+        <div
+          id="pane-editor"
+          class="flex flex-col flex-grow bg-[#0a0a0c] relative overflow-hidden"
+          style="min-width: 300px;"
+        >
           <div class="p-3 lg:p-4 bg-cyan-950/20 border-b border-cyan-900/50 flex justify-between items-center shrink-0">
-            <h3 class="text-cyan-400 font-bold tracking-widest font-code text-xs truncate mr-2"><%= @active_file %></h3>
+            <h3 class="text-cyan-400 font-bold tracking-widest font-code text-xs truncate mr-2">
+              {@active_file}
+            </h3>
 
             <!-- Explicit type="button" added -->
-            <button type="button" phx-click="toggle_briefing" phx-target={@myself} class="text-[10px] text-cyan-300 border border-cyan-700 bg-cyan-950/50 px-2 py-1 hover:bg-cyan-900 transition-colors uppercase tracking-widest shrink-0">[ Briefing ]</button>
+            <button
+              type="button"
+              phx-click="toggle_briefing"
+              phx-target={@myself}
+              class="text-[10px] text-cyan-300 border border-cyan-700 bg-cyan-950/50 px-2 py-1 hover:bg-cyan-900 transition-colors uppercase tracking-widest shrink-0"
+            >☷ BRIEF</button>
           </div>
 
           <!-- ISOLATED EDITOR WRAPPER -->
-          <div id={"monaco-wrapper-#{@active_file}"} phx-update="ignore" class="flex-grow w-full relative">
-            <div id={"monaco-#{@active_file}"} phx-hook="MonacoEditor" data-input-id="hidden-code" class="absolute inset-0 bg-transparent"></div>
+          <div
+            id={"monaco-wrapper-#{@active_file}"}
+            phx-update="ignore"
+            class="flex-grow w-full relative"
+          >
+            <div
+              id={"monaco-#{@active_file}"}
+              phx-hook="MonacoEditor"
+              data-input-id="hidden-code"
+              class="absolute inset-0 bg-transparent"
+            >
+            </div>
           </div>
 
           <!-- ISOLATED FORM -->
-          <form id="level-editor-form" phx-change="save_file" phx-submit="execute_action" phx-target={@myself} class="shrink-0 flex flex-col border-t border-cyan-900/50">
+          <form
+            id="level-editor-form"
+            phx-change="save_file"
+            phx-submit="execute_action"
+            phx-target={@myself}
+            class="shrink-0 flex flex-col border-t border-cyan-900/50"
+          >
             <input type="hidden" name="code" id="hidden-code" value={@vfs[@active_file]} />
 
             <div class="flex w-full">
@@ -155,7 +243,7 @@ defmodule CosmicElixirWeb.GameEngineComponent do
                 name="action"
                 value="compile"
                 disabled={@processing != :idle}
-                class="group w-1/2 h-14 py-3
+                class="group w-1/2 h-10 py-3
                       bg-cyan-950/30 hover:bg-cyan-900/60
                       text-cyan-400 hover:text-cyan-200
                       transition-all duration-200
@@ -195,7 +283,7 @@ defmodule CosmicElixirWeb.GameEngineComponent do
                 name="action"
                 value="test"
                 disabled={@processing != :idle}
-                class="group w-1/2 h-14 py-3
+                class="group w-1/2 h-10 py-3
                       bg-purple-950/20 hover:bg-purple-900/60
                       text-purple-400 hover:text-purple-200
                       transition-all duration-200
@@ -233,12 +321,25 @@ defmodule CosmicElixirWeb.GameEngineComponent do
 
         <!-- RESIZER 2 (Editor <-> IEx) -->
         <!-- ID added! -->
-        <div id="resizer-iex" phx-hook="PanelResizer" data-target="pane-iex" data-direction="right" class="hidden lg:block w-[6px] bg-cyan-900/30 hover:bg-cyan-500 cursor-col-resize shrink-0 transition-colors z-10 border-x border-cyan-900/50"></div>
+        <div
+          id="resizer-iex"
+          phx-hook="PanelResizer"
+          data-target="pane-iex"
+          data-direction="right"
+          class="hidden lg:block w-[6px] bg-cyan-900/30 hover:bg-cyan-500 cursor-col-resize shrink-0 transition-colors z-10 border-x border-cyan-900/50"
+        >
+        </div>
 
         <!-- 3. IEX PANE -->
-        <div id="pane-iex" class="flex flex-col bg-[#050505] shrink-0" style="width: 40%; min-width: 300px;">
+        <div
+          id="pane-iex"
+          class="flex flex-col bg-[#050505] shrink-0"
+          style="width: 40%; min-width: 300px;"
+        >
           <div class="p-4 lg:p-5 bg-gray-900/30 border-b border-gray-800 flex justify-between items-center shrink-0">
-            <h3 class="text-gray-500 uppercase tracking-widest font-space text-xs truncate">IEx Session</h3>
+            <h3 class="text-gray-500 uppercase tracking-widest font-space text-xs truncate">
+              IEx Session
+            </h3>
             <div class="flex items-center gap-4">
               <!-- Explicit type="button" added -->
               <button
@@ -284,38 +385,83 @@ defmodule CosmicElixirWeb.GameEngineComponent do
             </div>
           </div>
 
-          <div id="iex-output" class="flex-grow p-4 lg:p-5 overflow-y-auto space-y-1 font-code text-[14px]">
+          <div
+            id="iex-output"
+            class="flex-grow p-4 lg:p-5 overflow-y-auto space-y-1 font-code text-[14px]"
+          >
             <%= for log <- @iex_logs do %>
               <%= case log.type do %>
-                <% :sys -> %> <p class="text-gray-600"><%= log.text %></p>
-                <% :input -> %> <p class="text-cyan-500">iex> <span class="text-gray-300"><%= log.text %></span></p>
-                <% :stdout -> %> <p class="text-gray-300 whitespace-pre-wrap"><%= log.text %></p>
-                <% :output -> %> <p class="text-green-400/90 whitespace-pre-wrap"><%= log.text %></p>
-                <% :error -> %> <p class="text-red-500"><%= log.text %></p>
+                <% :sys -> %>
+                  <p class="text-gray-600">{log.text}</p>
+                <% :input -> %>
+                  <p class="text-cyan-500">iex> <span class="text-gray-300">{log.text}</span></p>
+                <% :stdout -> %>
+                  <p class="text-gray-300 whitespace-pre-wrap">{log.text}</p>
+                <% :output -> %>
+                  <p class="text-green-400/90 whitespace-pre-wrap">{log.text}</p>
+                <% :error -> %>
+                  <p class="text-red-500">{log.text}</p>
               <% end %>
             <% end %>
           </div>
 
-          <form phx-submit="run_iex" phx-target={@myself} class="flex items-center p-4 border-t border-gray-800 bg-[#0a0a0c] shrink-0">
+          <form
+            phx-submit="run_iex"
+            phx-target={@myself}
+            class="flex items-center p-4 border-t border-gray-800 bg-[#0a0a0c] shrink-0"
+          >
             <span class="text-cyan-600 mr-3 font-code font-bold">iex></span>
-            <input type="text" name="command" id="iex-input" phx-hook="IexTerminal" autocomplete="off" spellcheck="false" placeholder="Execute terminal command..." class="flex-grow bg-transparent text-gray-200 font-code outline-none border-none focus:ring-0 p-0" />
+            <input
+              type="text"
+              name="command"
+              id="iex-input"
+              phx-hook="IexTerminal"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Execute terminal command..."
+              class="flex-grow bg-transparent text-gray-200 font-code outline-none border-none focus:ring-0 p-0"
+            />
           </form>
         </div>
-
       </div>
     </div>
     """
   end
 
   # --- Events ---
-  def handle_event("toggle_briefing", _, socket), do: {:noreply, assign(socket, show_briefing?: !socket.assigns.show_briefing?)}
-  def handle_event("clear_logs", _, socket), do: {:noreply, assign(socket, iex_logs: [%{type: :sys, text: "Terminal cleared."}])}
+  def handle_event("toggle_briefing", _, socket) do
+    socket =
+      socket
+      |> assign(show_briefing?: !socket.assigns.show_briefing?)
+      |> push_event("play_sfx", %{file: @sfx_click})
+
+    {:noreply, socket}
+  end
+
+  def handle_event("clear_logs", _, socket) do
+    socket =
+      socket
+      |> assign(iex_logs: [%{type: :sys, text: "Terminal cleared."}])
+      |> push_event("play_sfx", %{file: @sfx_click})
+
+    {:noreply, socket}
+  end
+
   def handle_event("abort", _, socket) do
     send(self(), :return_to_menu)
+
+    socket =
+      socket
+      |> push_event("play_sfx", %{file: @sfx_click})
+
     {:noreply, socket}
   end
 
   def handle_event("select_file", %{"file" => file}, socket) do
+    socket =
+      socket
+      |> push_event("play_sfx", %{file: @sfx_click})
+
     {:noreply, assign(socket, active_file: file)}
   end
 
@@ -327,8 +473,13 @@ defmodule CosmicElixirWeb.GameEngineComponent do
   def handle_event("execute_action", %{"action" => action, "code" => code}, socket) do
     vfs = Map.put(socket.assigns.vfs, socket.assigns.active_file, code)
 
+    socket =
+      socket
+      |> push_event("play_sfx", %{file: @sfx_click})
+
     if action == "compile" do
       Process.send_after(self(), {:execute_compile, vfs}, 800)
+
       {:noreply, assign(socket, processing: :compile, vfs: vfs)}
     else
       Process.send_after(self(), {:execute_test, vfs}, 800)
@@ -362,10 +513,19 @@ defmodule CosmicElixirWeb.GameEngineComponent do
   defp build_log_entries(status, eval_data) do
     case status do
       :ok ->
-        stdout_log = if eval_data.stdout != "", do: [%{type: :stdout, text: String.trim(eval_data.stdout)}], else: []
+        stdout_log =
+          if eval_data.stdout != "",
+            do: [%{type: :stdout, text: String.trim(eval_data.stdout)}],
+            else: []
+
         stdout_log ++ [%{type: :output, text: eval_data.result}]
+
       :error ->
-        stdout_log = if eval_data.stdout != "", do: [%{type: :stdout, text: String.trim(eval_data.stdout)}], else: []
+        stdout_log =
+          if eval_data.stdout != "",
+            do: [%{type: :stdout, text: String.trim(eval_data.stdout)}],
+            else: []
+
         stdout_log ++ [%{type: :error, text: eval_data.result}]
     end
   end
@@ -426,10 +586,13 @@ defmodule CosmicElixirWeb.GameEngineComponent do
         end
 
       {:ok, {stdout, _}} = StringIO.close(pid)
-      clean_result = case result do
-        {:module, mod, _, _} -> "{:module, #{inspect(mod)}}"
-        _ -> inspect(result)
-      end
+
+      clean_result =
+        case result do
+          {:module, mod, _, _} -> "{:module, #{inspect(mod)}}"
+          _ -> inspect(result)
+        end
+
       {:ok, %{result: clean_result, stdout: stdout}}
     rescue
       e -> {:error, %{result: Exception.message(e), stdout: ""}}
