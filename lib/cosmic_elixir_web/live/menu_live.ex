@@ -4,15 +4,16 @@ defmodule CosmicElixirWeb.MenuLive do
   def mount(_params, _session, socket) do
     # 1. The structural definition of our levels
     base_levels = [
-      %{id: 1, num: "01", name: "Station Blueprint"},
-      %{id: 2, num: "02", name: "System Heartbeat"},
-      %{id: 3, num: "03", name: "System Failures"},
-      %{id: 4, num: "04", name: "Cosmic Hazards"},
-      %{id: 5, num: "05", name: "Deep Space Relay"},
-      %{id: 6, num: "06", name: "Internal Network"},
-      %{id: 7, num: "07", name: "Deep Space Radar"},
-      %{id: 8, num: "08", name: "Command Deck"},
-      %{id: 9, num: "09", name: "Black Box Recorder"}
+      %{id: 0, num: "000", name: "Pilot"},
+      %{id: 1, num: "001", name: "Station Blueprint"},
+      %{id: 2, num: "002", name: "System Heartbeat"},
+      %{id: 3, num: "003", name: "System Failures"},
+      %{id: 4, num: "004", name: "Cosmic Hazards"},
+      %{id: 5, num: "005", name: "Deep Space Relay"},
+      %{id: 6, num: "006", name: "Internal Network"},
+      %{id: 7, num: "007", name: "Deep Space Radar"},
+      %{id: 8, num: "008", name: "Command Deck"},
+      %{id: 9, num: "009", name: "Black Box Recorder"}
     ]
 
     # 2. Read the persistent save file from the disk!
@@ -143,25 +144,30 @@ defmodule CosmicElixirWeb.MenuLive do
       </div>
     </div>
 
-    <!-- ================= LEVEL 01 GAMEPLAY ================= -->
-    <div :if={@screen == :level_01} class="absolute inset-0 z-20 flex items-center justify-center p-8 bg-black/60 backdrop-blur-sm">
-      <.live_component module={CosmicElixirWeb.Level01Component} id="level_1_terminal" />
+    <!-- ================= LEVEL 000 GAMEPLAY ================= -->
+    <div :if={@screen == :level_000} class="absolute inset-0 z-20 flex items-center justify-center p-8 bg-black/60 backdrop-blur-sm">
+      <.live_component module={CosmicElixirWeb.Level000Component} id="level_0_tutorial" />
     </div>
 
-    <!-- Audio Toggle Button -->
+    <!-- ================= LEVEL 01 GAMEPLAY ================= -->
+    <div :if={@screen == :level_01} class="absolute inset-0 z-20 flex items-center justify-center p-8 bg-black/60 backdrop-blur-sm">
+      <.live_component module={CosmicElixirWeb.Level001Component} id="level_1_terminal" />
+    </div>
+
+    <!-- Audio Toggle Button (Global) -->
     <button
       phx-click="toggle_mute"
       class={[
-        "absolute bottom-6 right-6 z-20 font-mono text-xs border px-4 py-2 pointer-events-auto transition-colors bg-black/50 hover:bg-white/10",
+        "fixed bottom-4 right-4 z-50 font-mono text-[10px] md:text-xs border px-3 py-2 pointer-events-auto transition-colors bg-black/80 hover:bg-white/10 backdrop-blur-sm shadow-[0_0_15px_rgba(0,0,0,0.8)]",
         if(@is_muted, do: "border-red-900 text-red-500", else: "border-cyan-900 text-cyan-500")
       ]}
     >
-      <%= if @is_muted, do: "AUX: OFF", else: "AUX: ON" %>
+      <%= if @is_muted, do: "[ AUX: OFF ]", else: "[ AUX: ON ]" %>
     </button>
     """
   end
 
-  # --- Event Handlers ---
+  # --- Event Handlers (handle_event/3) ---
 
   def handle_event("toggle_mute", _, socket) do
     new_mute_state = !socket.assigns.is_muted
@@ -178,7 +184,7 @@ defmodule CosmicElixirWeb.MenuLive do
   def handle_event("go_to_levels", _, socket) do
     socket =
       socket
-      |> assign(screen: :levels_menu, page: 1) # Reset to page 1 on entry
+      |> assign(screen: :levels_menu, page: 1)
       |> push_event("play_sfx", %{file: "/audio/andressamd-pop-click-576326.mp3"})
       |> push_event("play_bgm", %{})
 
@@ -213,6 +219,11 @@ defmodule CosmicElixirWeb.MenuLive do
     {:noreply, socket}
   end
 
+  # Start Level 000
+  def handle_event("start_level", %{"id" => "0"}, socket) do
+    {:noreply, assign(socket, screen: :level_000) |> push_event("play_sfx", %{file: "/audio/pop.mp3"})}
+  end
+
   # Intercepts the click on "Level 01" and opens the terminal
   def handle_event("start_level", %{"id" => "1"}, socket) do
     socket =
@@ -225,6 +236,19 @@ defmodule CosmicElixirWeb.MenuLive do
   # Catch-all for clicking Levels 2-9 before we build them
   def handle_event("start_level", _, socket), do: {:noreply, socket}
 
+
+  # --- Info Handlers (handle_info/2) ---
+
+  # Complete Level 000 -> Unlocks Level 1
+  def handle_info({:level_complete, 0}, socket) do
+    CosmicElixir.SaveState.unlock_level(1)
+    save_data = CosmicElixir.SaveState.read_save()
+    updated_levels = Enum.map(socket.assigns.levels, fn level ->
+      Map.put(level, :status, if(level.id in save_data.unlocked_levels, do: :unlocked, else: :locked))
+    end)
+    {:noreply, assign(socket, screen: :levels_menu, levels: updated_levels)}
+  end
+
   # Catches the "Abort" message from the component
   def handle_info(:return_to_menu, socket) do
     socket =
@@ -236,19 +260,14 @@ defmodule CosmicElixirWeb.MenuLive do
 
   # Catches the "SUCCESS" message from the component
   def handle_info({:level_complete, 1}, socket) do
-    # 1. Save progress to JSON! Unlock Level 2.
     CosmicElixir.SaveState.unlock_level(2)
-
-    # 2. Re-read the save file to update the UI
     save_data = CosmicElixir.SaveState.read_save()
 
-    # 3. Update the levels list in memory so Level 2 drops its "LOCKED" status
     updated_levels = Enum.map(socket.assigns.levels, fn level ->
       status = if level.id in save_data.unlocked_levels, do: :unlocked, else: :locked
       Map.put(level, :status, status)
     end)
 
-    # 4. Return to the level select screen with a victory sound!
     socket =
       socket
       |> assign(screen: :levels_menu, levels: updated_levels)
@@ -257,9 +276,15 @@ defmodule CosmicElixirWeb.MenuLive do
     {:noreply, socket}
   end
 
+  # Catches the delayed compile message from Level 000 (Tutorial)
+  def handle_info({:execute_compile_0, code}, socket) do
+    send_update(CosmicElixirWeb.Level000Component, id: "level_0_tutorial", execute_compile: code)
+    {:noreply, socket}
+  end
+
   # Catches the delayed compile message from Level 1 and forwards it back to the component!
   def handle_info({:execute_compile, code}, socket) do
-    send_update(CosmicElixirWeb.Level01Component, id: "level_1_terminal", execute_compile: code)
+    send_update(CosmicElixirWeb.Level001Component, id: "level_1_terminal", execute_compile: code)
     {:noreply, socket}
   end
 end

@@ -34,7 +34,7 @@ defmodule CosmicElixir.SaveState do
 
   # Creates a fresh save file with only Level 1 unlocked
   defp reset_save do
-    default_state = %{unlocked_levels: [1]}
+    default_state = %{unlocked_levels: [0]}
     write_save(default_state)
     default_state
   end

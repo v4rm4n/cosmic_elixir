@@ -158,19 +158,33 @@ Hooks.AudioEngine = {
   }
 }
 
-// --- Code Editor Hook (Allows Tab Indentation) ---
-Hooks.CodeEditor = {
+// --- True Syntax Highlighting with Monaco ---
+Hooks.MonacoEditor = {
   mounted() {
-    this.el.addEventListener('keydown', e => {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        let start = this.el.selectionStart;
-        let end = this.el.selectionEnd;
-        // Insert 2 spaces
-        this.el.value = this.el.value.substring(0, start) + "  " + this.el.value.substring(end);
-        this.el.selectionStart = this.el.selectionEnd = start + 2;
-      }
-    });
+    const container = this.el;
+    const hiddenInput = document.getElementById(this.el.dataset.inputId);
+
+    if (window.require) {
+      require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
+      require(['vs/editor/editor.main'], () => {
+        this.editor = monaco.editor.create(container, {
+          value: hiddenInput.value,
+          language: 'elixir',
+          theme: 'vs-dark',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 14,
+          minimap: { enabled: false },
+          automaticLayout: true, // Fixes scaling issues instantly!
+          scrollBeyondLastLine: false,
+          padding: { top: 16 }
+        });
+
+        // Sync Monaco text back to the hidden input so Phoenix can compile it
+        this.editor.onDidChangeModelContent(() => {
+          hiddenInput.value = this.editor.getValue();
+        });
+      });
+    }
   }
 }
 
