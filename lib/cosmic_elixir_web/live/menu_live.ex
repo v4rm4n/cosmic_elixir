@@ -136,6 +136,53 @@ defmodule CosmicElixirWeb.MenuLive do
 
       #progress::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; background: #22d3ee; width: 14px; aspect-ratio: 1/1; border-radius: 50%; box-shadow: 0 0 10px #22d3ee; }
       #volume-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; background: #22d3ee; width: 10px; aspect-ratio: 1/1; border-radius: 50%; box-shadow: 0 0 5px #22d3ee; }
+
+      /* ==================================================== */
+      /* SPACESHIP CSS ANIMATIONS                             */
+      /* ==================================================== */
+      @keyframes light { from { fill: #4db858; } to { fill: #b8f2c0; } }
+      @keyframes rotate-leg { from { transform: rotate(0deg); } to { transform: rotate(30deg); } }
+      @keyframes head-nod { from { transform: rotate(-20deg); } to { transform: rotate(10deg); } }
+
+      .spaceship-wrapper {
+        /* This transition makes the JS position-swapping perfectly smooth */
+        transition: transform 20s ease-in-out;
+
+        /* Starting position (off-screen left) */
+        transform: translate(-30vw, 50vh) rotate(10deg) scale(0.8);
+        width: 15vw;
+        min-width: 120px;
+        opacity: 0.8;
+      }
+
+      .head { transform-origin: 62px 52px 0; animation: head-nod 2s infinite alternate ease-in-out; }
+
+      .lantern_1 circle:nth-of-type(2) { animation: light 0.2s infinite alternate ease; }
+      .lantern_2 circle:nth-of-type(2) { animation: light 0.4s infinite alternate ease; }
+      .lantern_3 circle:nth-of-type(2) { animation: light 0.6s infinite alternate ease; }
+      .lantern_4 circle:nth-of-type(2) { animation: light 0.8s infinite alternate ease; }
+      .lantern_5 circle:nth-of-type(2) { animation: light 1.0s infinite alternate ease; }
+      .lantern_6 circle:nth-of-type(2) { animation: light 1.2s infinite alternate ease; }
+      .lantern_7 circle:nth-of-type(2) { animation: light 1.4s infinite alternate ease; }
+
+      .leg { fill: #65998A; transform-origin: top; }
+      .leg__1 { transform-origin: 30px 80px; animation-duration: 2s; }
+      .leg__1__tip { transform-origin: 20px 99px 0; animation-duration: 2.5s; }
+      .leg__2 { transform-origin: 39px 87px; animation-duration: 2s; animation-delay: .5s; }
+      .leg__2__tip { transform-origin: 29px 104px 0; animation-duration: 1.5s; }
+      .leg__3 { transform-origin: 65px 89px 0; animation-duration: 2.4s; animation-delay: .4s; }
+      .leg__3__tip { transform-origin: 71px 102px 0; animation-duration: 1.5s; }
+      .leg__4 { transform-origin: 80px 80px; animation-duration: 8s; }
+      .leg__4__tip { transform-origin: 85px 99px; animation-duration: 1.5s; }
+
+      .leg--moving, .leg--moving-tip {
+        animation-direction: alternate;
+        animation-iteration-count: infinite;
+        animation-name: rotate-leg;
+        animation-timing-function: ease-in-out;
+      }
+
+      .st1{fill:#2E818E;} .st2{opacity:0.5;fill:#19474C;} .st3{fill:#FFFFFF;} .st4{fill:#1C4420;} .st5{fill:#389B47;} .st6{opacity:0.5;fill:#2E818E;} .st7{fill:#4DB858;} .st8{fill:#ADD799;} .st9{fill:#D9EBCE;}
     </style>
 
     <canvas
@@ -144,6 +191,145 @@ defmodule CosmicElixirWeb.MenuLive do
       phx-update="ignore"
       class="absolute top-0 left-0 w-full h-full"
     ></canvas>
+
+    <!-- ========================================================== -->
+    <!-- WANDERING SPACESHIP (z-[5] to sit above canvas, behind UI) -->
+    <!-- ========================================================== -->
+    <div class="absolute inset-0 z-[5] pointer-events-none overflow-hidden">
+      <div id="wandering-spaceship" phx-hook="SpaceshipRoam" phx-update="ignore" class="spaceship-wrapper absolute top-0 left-0 drop-shadow-[0_0_15px_rgba(34,211,238,0.3)]">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 109.3 116.8">
+          <g id="leg-4" class="leg leg__4 leg--moving">
+            <path
+              class="leg"
+              d="M83.7 99.6l-8.8-13c-.8-1.1-.4-2.7.7-3.4 1.2-.7 2.7-.3 3.3.9L86.4 98c.4.7.1 1.7-.6 2.1-.7.4-1.6.2-2.1-.5z"
+            >
+            </path>
+            <path
+              class="leg leg__4__tip leg--moving-tip"
+              d="M82.3 107.1l1.8-8.6c.1-.7.8-1.1 1.5-.9.7.2 1.1.9.8 1.5l-2.7 8.4-2 4.7.6-5.1z"
+            >
+            </path>
+          </g>
+          <g id="leg-1" class="leg leg__1 leg--moving">
+            <path
+              class="leg"
+              d="M23.5 99.6l8.8-13c.8-1.1.4-2.7-.7-3.4-1.2-.7-2.7-.3-3.3.9L20.8 98c-.4.7-.1 1.7.6 2.1.7.4 1.6.2 2.1-.5z"
+            >
+            </path>
+            <path
+              class="leg leg__1__tip leg--moving-tip"
+              d="M24.9 107.1l-1.8-8.6c-.1-.7-.8-1.1-1.5-.9-.7.2-1.1.9-.8 1.5l2.7 8.4 2 4.7-.6-5.1z"
+            >
+            </path>
+          </g>
+          <g id="alien">
+            <path
+              id="body"
+              class="st1"
+              d="M63.6 52.4c.3-1.4.1-3.1-.1-4.4-.3-1.8-1.4-1.2-1.9-.7s.2 2 0 3.1c-.1.7-1 1.6-1.5 2.1-7.7 1.2-12.8 10.8-12.8 10.8 5.1.2 14.1 0 20.3 0-.2-5.5.6-10.1-4-10.9z"
+            >
+            </path>
+            <g id="head" class="head">
+              <path
+                class="st1"
+                d="M55.9 46.3l-3.1-1.7c-3.3-1.9-2.4-6.9 1.4-7.5l5.6-.9c4.1-.7 8.4.1 12.1 2.2l5.1 2.9c3.3 1.9 2.4 6.9-1.4 7.5l-3.6.6c-5.5.7-11.2-.3-16.1-3.1z"
+              >
+              </path>
+              <circle class="st2" cx="54.9" cy="41.2" r="3.1"></circle>
+              <circle class="st2" cx="75.1" cy="44.8" r="3.1"></circle>
+              <circle class="st3" cx="56.3" cy="40.2" r=".9"></circle>
+              <circle class="st3" cx="53.4" cy="42.1" r=".9"></circle>
+              <circle class="st3" cx="76.6" cy="43.9" r=".9"></circle>
+              <circle class="st3" cx="73.7" cy="45.7" r=".9"></circle>
+            </g>
+          </g>
+          <g id="spaceship">
+            <path class="st4" d="M37.8 92.6c-7-1.6-14.1-7.6-14.9-11h67S57.7 97 37.8 92.6z"></path>
+            <path
+              class="st5"
+              d="M95.8 82.7l-17 1.2c-16.1 1.2-32.2 1.2-48.2 0l-16.8-1.2c-5.5 0-9.9-4.2-9.9-9.4s4.5-9.4 9.9-9.4h9l4.6.4c18.3 1.7 36.7 1.9 55 .6l13.5-1c5.5 0 9.9 4.2 9.9 9.4s-4.5 9.4-10 9.4z"
+            >
+            </path>
+            <path class="st6" d="M77.4 14.1C108 9.3 88.3 56.2 89.2 63.9h-67s21.4-44.5 55.2-49.8z">
+            </path>
+            <path
+              class="st7"
+              d="M102.8 79.8l-9.8.6c-25.6 1.6-51.2 1.6-76.8 0l-9.8-.6c-3.6 0-6.5-2.9-6.5-6.5s2.9-6.5 6.5-6.5l9.8.6C41.8 69 67.4 69 93 67.4l9.8-.6c3.6 0 6.5 2.9 6.5 6.5s-2.9 6.5-6.5 6.5zM82.8 12.5s-.9 1.3-3 .3c-1.7-10.1-1.4-8.9-1.4-8.9L70.1 0l10 2.5 2.7 10z"
+            >
+            </path>
+            <path
+              class="st4"
+              d="M21.9 61.2c-1.8 1.8-2.8 2.9-2.8 2.9l12.7 1c15.8 1.3 31.6 1.3 47.4 0L92.4 64c0-.3-.1-.6-.1-.9-.3-1.8-1.8-3-3.6-3l-5.9.5c-18 1.6-36.1 1.6-54-.1l-4.2-.4c-1.1.1-2 .5-2.7 1.1zM82.8 11.4c.9.4 1.7 2.1 1.8 3-1 .6-2.5.8-3.4.8-3.6 0-4.8-.8-4.8-.8s4-4.3 6.4-3z"
+            >
+            </path>
+            <g id="lantern_1" class="lantern_1">
+              <circle class="st4" cx="7.3" cy="73.5" r="3.6"></circle>
+              <circle class="st8" cx="7.3" cy="73.5" r="2.9"></circle>
+              <circle class="st9" cx="8" cy="72.9" r="1.8"></circle>
+            </g>
+            <g id="lantern_2" class="lantern_2">
+              <circle class="st4" cx="23.1" cy="74.5" r="3.6"></circle>
+              <circle class="st8" cx="23.1" cy="74.5" r="2.9"></circle>
+              <circle class="st9" cx="23.8" cy="73.9" r="1.8"></circle>
+            </g>
+            <g id="lantern_3" class="lantern_3">
+              <circle class="st4" cx="38.9" cy="75.5" r="3.6"></circle>
+              <circle class="st8" cx="38.9" cy="75.5" r="2.9"></circle>
+              <circle class="st9" cx="39.6" cy="74.9" r="1.8"></circle>
+            </g>
+            <g id="lantern_4" class="lantern_4">
+              <circle class="st4" cx="54.7" cy="75.5" r="3.6"></circle>
+              <circle class="st8" cx="54.7" cy="75.5" r="2.9"></circle>
+              <circle class="st9" cx="55.4" cy="74.9" r="1.8"></circle>
+            </g>
+            <g id="lantern_5" class="lantern_5">
+              <circle class="st4" cx="70.6" cy="75.5" r="3.6"></circle>
+              <circle class="st8" cx="70.6" cy="75.5" r="2.9"></circle>
+              <circle class="st9" cx="71.2" cy="74.9" r="1.8"></circle>
+            </g>
+            <g id="lantern_6" class="lantern_6">
+              <circle class="st4" cx="86.4" cy="74.5" r="3.6"></circle>
+              <circle class="st8" cx="86.4" cy="74.5" r="2.9"></circle>
+              <circle class="st9" cx="87" cy="73.9" r="1.8"></circle>
+            </g>
+            <g id="lantern_7" class="lantern_7">
+              <circle class="st4" cx="102.2" cy="73.5" r="3.6"></circle>
+              <circle class="st8" cx="102.2" cy="73.5" r="2.9"></circle>
+              <circle class="st9" cx="102.9" cy="72.9" r="1.8"></circle>
+            </g>
+            <path
+              class="st6"
+              d="M87.4 23.2c-1.2 0-2.2-1-2.2-2.2 0-1.2 1-2.2 2.2-2.2 1.2 0 2.2 1 2.2 2.2 0 1.2-1 2.2-2.2 2.2zM89.1 26.1c.8-.3 1.6.2 1.6 1.1 0 7.5-.6 14.3-3.3 22.2.9-9.8 1.7-14.9 1-22-.1-.6.2-1.1.7-1.3z"
+            >
+            </path>
+          </g>
+          <g id="leg-3" class="leg leg__3 leg--moving">
+            <path
+              class="leg"
+              d="M70.8 104.2l-8.8-13c-.8-1.1-.4-2.7.7-3.4 1.2-.7 2.7-.3 3.3.9l7.5 13.8c.4.7.1 1.7-.6 2.1-.7.5-1.6.3-2.1-.4z"
+            >
+            </path>
+            <path
+              class="leg leg__3__tip leg--moving-tip"
+              d="M69.4 111.7l1.8-8.6c.1-.7.8-1.1 1.5-.9.7.2 1.1.9.8 1.5l-2.7 8.4-2 4.7.6-5.1z"
+            >
+            </path>
+          </g>
+          <g id="leg-2" class="leg leg__2 leg--moving">
+            <path
+              class="leg"
+              d="M32.2 104.2l8.8-13c.8-1.1.4-2.7-.7-3.4-1.2-.7-2.7-.3-3.3.9l-7.5 13.8c-.4.7-.1 1.7.6 2.1.7.5 1.6.3 2.1-.4z"
+            >
+            </path>
+            <path
+              class="leg leg__2__tip leg--moving-tip"
+              d="M33.6 111.7l-1.8-8.6c-.1-.7-.8-1.1-1.5-.9-.7.2-1.1.9-.8 1.5l2.7 8.4 2 4.7-.6-5.1z"
+            >
+            </path>
+          </g>
+        </svg>
+      </div>
+    </div>
 
     <!-- Audio Toggle Button (Global) -->
     <button
@@ -460,7 +646,7 @@ defmodule CosmicElixirWeb.MenuLive do
           </p>
 
           <!-- The static container served by Endpoint -->
-          <audio id="song" src={@current_bg_track.file} preload="metadata"></audio>
+          <audio id="song" src={@current_bg_track.file} preload="metadata" autoplay></audio>
 
           <input type="range" value="0" id="progress" class="w-full mb-4" />
 
@@ -472,7 +658,7 @@ defmodule CosmicElixirWeb.MenuLive do
               min="0"
               max="1"
               step="0.01"
-              value="0.4"
+              value="0.3"
               id="volume-slider"
               class="w-full"
             />
@@ -530,7 +716,8 @@ defmodule CosmicElixirWeb.MenuLive do
       socket
       |> assign(:screen, :main_menu)
       |> push_event("play_sfx", %{file: @sfx_click})
-      |> push_event("pause_bgm", %{})
+
+    # |> push_event("pause_bgm", %{})
 
     {:noreply, socket}
   end

@@ -10,7 +10,6 @@ const GlobalMusicPlayer = {
     const nextButton = this.el.querySelector(".forward");
     const prevButton = this.el.querySelector(".backward");
     
-    // NEW: Grab the h1 element so we can update the title manually
     const titleElement = this.el.querySelector("h1"); 
 
     // 1. Initialize Swiper
@@ -24,11 +23,41 @@ const GlobalMusicPlayer = {
       coverflowEffect: { rotate: 25, stretch: 0, depth: 50, modifier: 1, slideShadows: false },
     });
 
-    // 2. Volume control
+    // 2. Volume control (Starts at 30%)
     song.volume = volumeSlider.value;
     volumeSlider.addEventListener("input", (e) => {
       song.volume = e.target.value;
     });
+
+    // ==========================================
+    // THE AUTOPLAY BROWSER BYPASS
+    // ==========================================
+    
+    // Function to run on the very first user click
+    const unlockAudio = () => {
+      if (song.paused) {
+        song.play().then(() => {
+          controlIcon.classList.add("fa-pause");
+          controlIcon.classList.remove("fa-play");
+        }).catch(e => console.log("Audio playback failed:", e));
+      }
+      // Remove the listener so it only fires once
+      document.removeEventListener("click", unlockAudio);
+    };
+
+    // First, attempt to play immediately (works if page was refreshed)
+    const playPromise = song.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        controlIcon.classList.add("fa-pause");
+        controlIcon.classList.remove("fa-play");
+      }).catch(() => {
+        // If the browser blocked it, wait for the user's first click anywhere on the page!
+        console.log("Browser blocked autoplay. Waiting for user to click the screen...");
+        document.addEventListener("click", unlockAudio);
+      });
+    }
+    // ==========================================
 
     // 3. Metadata & Progress
     song.onloadedmetadata = () => {
@@ -89,11 +118,9 @@ const GlobalMusicPlayer = {
       const activeSlide = this.swiper.slides[this.swiper.activeIndex];
       const file = activeSlide.getAttribute('phx-value-file');
       
-      // NEW: Grab the name from the slide overlay and update the DOM directly
       const trackName = activeSlide.querySelector('.track-title').innerText;
       if (titleElement) titleElement.innerText = trackName;
 
-      // Push to LiveView to update the backend state and audio source
       this.pushEvent("select_track", { file: file });
     });
 

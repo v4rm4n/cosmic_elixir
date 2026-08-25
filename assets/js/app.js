@@ -7,6 +7,7 @@ import {hooks as colocatedHooks} from "phoenix-colocated/cosmic_elixir"
 import topbar from "../vendor/topbar"
 import AudioEngine from "./hooks/audio_engine"
 import GlobalMusicPlayer from "./hooks/global_music_player"
+import SpaceshipRoam from "./hooks/spaceship_roam"
 
 // =========================================================================
 // CUSTOM JS HOOKS FOR GAME UI
@@ -14,6 +15,7 @@ import GlobalMusicPlayer from "./hooks/global_music_player"
 let Hooks = {}
 Hooks.AudioEngine = AudioEngine
 Hooks.GlobalMusicPlayer = GlobalMusicPlayer
+Hooks.SpaceshipRoam = SpaceshipRoam,
 
 Hooks.CosmicBackground = {
   mounted() {
