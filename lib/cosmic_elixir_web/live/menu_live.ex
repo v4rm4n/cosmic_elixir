@@ -8,7 +8,7 @@ defmodule CosmicElixirWeb.MenuLive do
     # 1. The structural definition of our levels
     base_levels = [
       %{id: 0, num: "000", name: "Pilot"},
-      %{id: 1, num: "001", name: "Station Blueprint"},
+      %{id: 1, num: "001", name: "Genesis"},
       %{id: 2, num: "002", name: "System Heartbeat"},
       %{id: 3, num: "003", name: "System Failures"},
       %{id: 4, num: "004", name: "Cosmic Hazards"},
